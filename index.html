@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sortify - Student Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div><strong>SORTIFY</strong><small>STUDENT ANALYTICS</small></div>
+    </div>
+    <div class="menu-label">MENU UTAMA</div>
+    <nav>
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-page="data"><span>▤</span> Data Mahasiswa</button>
+      <button class="nav-item" data-page="complexity"><span>◈</span> Analisis Kompleksitas</button>
+      <button class="nav-item" data-page="graph"><span>▥</span> Grafik</button>
+      <button class="nav-item" data-page="infographic"><span>▧</span> Infografis</button>
+    </nav>
+    <div class="sidebar-foot">PROJECT STRUKTUR DATA<br>Sorting Algorithm</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="top-title">Dashboard</h2>
+      <span>STUDENT SORTING SYSTEM</span>
+    </header>
+
+    {% if data_error %}
+    <div class="alert warning"><strong>Perhatian:</strong> {{ data_error }} Pastikan file CSV berada satu folder dengan app.py.</div>
+    {% endif %}
+
+    <section class="page active" id="page-dashboard">
+      <div class="page-heading"><h1>Dashboard</h1><p>Selamat datang di Student Sorting Analytics</p></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-accent purple"></div><small>TOTAL MAHASISWA</small><strong>{{ "{:,}".format(stats.total) }}</strong><span>Jumlah data mahasiswa</span></article>
+        <article class="stat-card"><div class="stat-accent green"></div><small>RATA-RATA NILAI</small><strong>{{ "%.2f"|format(stats.average) }}</strong><span>Nilai rata-rata</span></article>
+        <article class="stat-card"><div class="stat-accent orange"></div><small>NILAI TERTINGGI</small><strong>{{ "%.2f"|format(stats.highest) }}</strong><span>Skor maksimum</span></article>
+        <article class="stat-card"><div class="stat-accent red"></div><small>NILAI TERENDAH</small><strong>{{ "%.2f"|format(stats.lowest) }}</strong><span>Skor minimum</span></article>
+      </div>
+      <div class="panel welcome-panel">
+        <h2>STUDENT SORTING ANALYTICS</h2>
+        <p>Aplikasi pengolahan dan analisis nilai mahasiswa menggunakan lima algoritma sorting. Aplikasi ini dirancang untuk membandingkan kecepatan pengurutan data serta mempelajari kompleksitas waktu dan ruang setiap algoritma.</p>
+        <button class="btn" data-goto="data">LIHAT DATA MAHASISWA</button>
+      </div>
+      <div class="plain-section">
+        <h3>ALGORITMA YANG DIGUNAKAN</h3>
+        <div class="algorithm-chips">
+          {% for name in algorithms %}<span>● {{ name }}</span>{% endfor %}
+        </div>
+      </div>
+      <div class="panel purpose">
+        <h3>TUJUAN APLIKASI</h3>
+        <ol>
+          <li>Mengurutkan nilai mahasiswa secara ascending dan descending.</li>
+          <li>Mempelajari lima algoritma sorting.</li>
+          <li>Mengukur waktu eksekusi setiap algoritma.</li>
+          <li>Membandingkan kompleksitas algoritma.</li>
+          <li>Menampilkan hasil pengujian dalam bentuk grafik dan infografis.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="page" id="page-data">
+      <div class="page-heading"><h1>Data Mahasiswa</h1><p>Kelola, cari, dan urutkan data nilai mahasiswa</p></div>
+      <div class="panel">
+        <div class="toolbar">
+          <input id="search-input" type="search" placeholder="Cari NIM, nama, atau prodi...">
+          <select id="algorithm-select">
+            <option value="">Tanpa pengurutan</option>
+            {% for name in algorithms %}<option>{{ name }}</option>{% endfor %}
+          </select>
+          <select id="order-select"><option>Ascending</option><option>Descending</option></select>
+          <button class="btn" id="sort-btn">URUTKAN</button>
+        </div>
+        <div class="table-status" id="table-status">Memuat data mahasiswa...</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Nilai</th></tr></thead><tbody id="student-table"></tbody></table>
+        </div>
+        <div class="pagination">
+          <button class="btn btn-light" id="prev-page">← Sebelumnya</button>
+          <span id="page-info">Halaman 1</span>
+          <button class="btn btn-light" id="next-page">Berikutnya →</button>
+        </div>
+      </div>
+      <p class="helper-text">Tabel menampilkan maksimal 100 data per halaman. Gunakan kolom pencarian untuk menemukan mahasiswa.</p>
+    </section>
+
+    <section class="page" id="page-complexity">
+      <div class="page-heading"><h1>Analisis Kompleksitas</h1><p>Perbandingan efisiensi waktu dan penggunaan memori algoritma</p></div>
+      <div class="panel table-wrap">
+        <table><thead><tr><th>Algoritma</th><th>Best Case</th><th>Average Case</th><th>Worst Case</th><th>Space Complexity</th></tr></thead>
+          <tbody>{% for item in complexities %}<tr><td><strong>{{ item.name }}</strong></td><td>{{ item.best }}</td><td>{{ item.average }}</td><td>{{ item.worst }}</td><td>{{ item.space }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      <div class="panel explanation">
+        <h3>PENJELASAN ALGORITMA</h3>
+        <div class="explain-row"><strong>Bubble Sort</strong><span>Membandingkan elemen yang berdekatan.</span></div>
+        <div class="explain-row"><strong>Selection Sort</strong><span>Memilih elemen terkecil pada setiap iterasi.</span></div>
+        <div class="explain-row"><strong>Insertion Sort</strong><span>Menyisipkan elemen ke posisi yang tepat.</span></div>
+        <div class="explain-row"><strong>Merge Sort</strong><span>Membagi data menjadi bagian kecil lalu menggabungkannya.</span></div>
+        <div class="explain-row"><strong>Quick Sort</strong><span>Membagi data berdasarkan elemen pivot.</span></div>
+        <p class="muted">Keterangan: n merupakan jumlah data mahasiswa. Kompleksitas menggambarkan pertumbuhan kebutuhan waktu atau ruang ketika jumlah data bertambah.</p>
+      </div>
+      <div class="panel purpose">
+        <h3>KESIMPULAN TEORI</h3>
+        <ul>
+          <li>Bubble Sort mudah dipahami, tetapi kurang efisien untuk data besar.</li>
+          <li>Selection Sort memiliki jumlah pertukaran yang relatif sedikit.</li>
+          <li>Insertion Sort efektif untuk data kecil atau hampir terurut.</li>
+          <li>Merge Sort memiliki waktu yang konsisten, tetapi memerlukan ruang tambahan.</li>
+          <li>Quick Sort umumnya cepat pada kasus rata-rata, tetapi memiliki kasus terburuk O(n²).</li>
+        </ul>
+      </div>
+      <div class="right-action"><button class="btn" data-goto="graph">LIHAT GRAFIK PERBANDINGAN →</button></div>
+    </section>
+
+    <section class="page" id="page-graph">
+      <div class="page-heading"><h1>Grafik Perbandingan</h1><p>Visualisasi waktu eksekusi lima algoritma sorting</p></div>
+      <div class="panel benchmark-panel">
+        <div><h3>PENGUJIAN ALGORITMA</h3><p class="muted">Jalankan pengujian untuk membandingkan waktu eksekusi pada data mahasiswa yang tersedia.</p></div>
+        <div class="benchmark-actions"><button class="btn" id="benchmark-btn">MULAI PENGUJIAN</button><button class="btn btn-light" id="reset-benchmark">RESET HASIL</button></div>
+        <div id="benchmark-message" class="table-status">Belum ada hasil pengujian.</div>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+      </div>
+      <div class="panel chart-panel"><canvas id="execution-chart"></canvas></div>
+      <div class="panel result-summary" id="result-summary" hidden></div>
+    </section>
+
+    <section class="page" id="page-infographic">
+      <div class="page-heading"><h1>Infografis Hasil Analisis</h1><p>Visualisasi ringkas hasil eksperimen algoritma sorting</p></div>
+      <div id="infographic-empty" class="panel empty-state">Lakukan pengujian algoritma terlebih dahulu.</div>
+      <div class="poster" id="poster" hidden>
+        <div class="poster-header"><span>SORTIFY</span><h2>MENGENAL EFISIENSI<br>ALGORITMA SORTING</h2><p>Analisis perbandingan lima algoritma pengurutan berdasarkan waktu eksekusi dan kompleksitas.</p></div>
+        <div class="poster-body">
+          <h3>01 &nbsp; RINGKASAN PENGUJIAN</h3>
+          <div class="poster-stats" id="poster-stats"></div>
+          <h3>02 &nbsp; PERBANDINGAN WAKTU EKSEKUSI</h3>
+          <p class="muted">Semakin pendek batang, semakin cepat waktu eksekusinya.</p>
+          <div id="poster-bars"></div>
+          <h3>03 &nbsp; PETA KOMPLEKSITAS ALGORITMA</h3>
+          <div class="table-wrap"><table><thead><tr><th>ALGORITMA</th><th>BEST</th><th>AVERAGE</th><th>WORST</th></tr></thead><tbody>
+          {% for item in complexities %}<tr><td>{{ item.name }}</td><td>{{ item.best }}</td><td>{{ item.average }}</td><td>{{ item.worst }}</td></tr>{% endfor %}
+          </tbody></table></div>
+          <h3>04 &nbsp; TEMUAN PENTING</h3>
+          <div id="poster-findings"></div>
+          <div class="conclusion"><h3>05 &nbsp; KESIMPULAN</h3><p id="poster-conclusion"></p></div>
+        </div>
+        <div class="poster-footer">SORTIFY &nbsp; | &nbsp; STUDENT SORTING ANALYTICS<br><small>PROJECT STRUKTUR DATA</small></div>
+      </div>
+      <div class="right-action"><button class="btn btn-light" data-goto="graph">← KEMBALI KE GRAFIK</button><button class="btn" id="print-poster">CETAK INFOGRAFIS</button></div>
+    </section>
+  </main>
+</div>
+<script>
+const DATA_TOTAL = {{ stats.total|tojson }};
+const COMPLEXITIES = {{ complexities|tojson }};
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
